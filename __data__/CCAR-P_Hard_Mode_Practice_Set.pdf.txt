@@ -1,0 +1,346 @@
+CCAR-P Practice Set: Hard Mode (unofficial) Page 1
+CCAR-P Practice Set: Hard Mode
+Claude Certified Architect – Professional · 21 scenario questions with answer key
+About this set. This is unofficial study material, written to the published CCAR-P domains. It is not
+drawn from the real exam. Every option is defensible; choose the best answer for the constraints
+stated in the scenario. Each question has exactly one correct answer.
+How to use it. Allow about 2 minutes per question (roughly 45 minutes total) to match real exam
+pacing. Answer all 21 before turning to the answer key, which starts on a new page after the
+questions. A score of 16/21 or better suggests you're in good shape.
+Tip. Underline the hard constraint in each scenario first (an SLA, a budget, a regulation, a "must be
+human" requirement, the number of consumers). It usually rules out the runner-up.
+Question 1  [Solution Design]
+An analyst assistant gets queries ranging from "What was Acme's Q3 revenue?" to "Compare the
+pricing strategies of 15 competitors across 4 regions." Finance has flagged token spend as a
+concern. Which design best balances quality and cost?
+A.  Send every query to an orchestrator that fans out parallel research subagents, so complex
+queries are never under-served
+B.  Use one agent with all the search tools for every query, and let it decide how much to search
+C.  Classify query complexity first: simple lookups go to a single agent with a tight tool budget, and
+broad comparative queries go to an orchestrator with parallel subagents
+D.  Run a fixed chain (search, summarize, compare) for every query so cost is predictable
+Question 2  [Solution Design]
+A procurement agent drafts and submits purchase orders. The business wants autonomy for routine
+orders, but any PO over $10,000 must have human approval. Approval can take hours, and that's
+acceptable. What's the best design?
+A.  Let the agent run autonomously, but enforce the threshold in the submit_po tool: above $10k it
+creates a pending approval and pauses that task until a human approves
+B.  Put the $10k approval rule in the system prompt and require the agent to ask the user before
+submitting large orders
+C.  Remove submission entirely; the agent drafts every PO and a human submits all of them
+D.  Add a second reviewer agent that must approve every PO over $10k before submission
+CCAR-P Practice Set: Hard Mode (unofficial) Page 2
+Question 3  [Solution Design]
+Every night, 50,000 compliance documents must be tagged against the same 8k-token instruction
+set. Nobody waits on the results; they're reviewed the next business day. Cost is the main
+constraint. What's the best approach?
+A.  Real-time Messages API calls at maximum concurrency, to finish as early as possible
+B.  Real-time calls with prompt caching on the instruction set
+C.  An agentic loop per document so the model can re-check its own tags
+D.  The Message Batches API, with the shared instructions marked for prompt caching
+Question 4  [Solution Design]
+In a multi-agent research system, each subagent returns the full text of every web page it read. As
+tasks grow, the orchestrator's answers get worse and it sometimes hits the context limit. What's the
+best fix?
+A.  Move the orchestrator to a model with a larger context window
+B.  Have subagents return condensed, structured findings with source references, and store raw
+content outside the context for retrieval if needed
+C.  Have the orchestrator summarize each subagent's output as it arrives
+D.  Cut the number of subagents to two so less content comes back
+Question 5  [Models & Prompting]
+Claude extracts fields from scanned contracts into JSON for a downstream service. About 1% of
+responses are malformed JSON, and that crashes the service. What's the most robust fix?
+A.  Use schema-constrained output (structured outputs / a strict tool schema), and still validate in
+code with a retry or quarantine path
+B.  Add "Respond ONLY with valid JSON" and a full JSON example to the prompt
+C.  Prefill the assistant turn with "{" and parse whatever comes back
+D.  Switch to the largest model and set temperature to 0
+Question 6  [Context Engineering]
+A 50k-token knowledge prefix is cached. Traffic arrives in bursts about every 20 minutes, with quiet
+gaps in between, and almost every burst starts with a cache miss. What's the cleanest fix?
+A.  Send a lightweight keep-alive request every 4 minutes to keep the cache warm
+B.  Add more cache breakpoints inside the prefix
+C.  Use the 1-hour cache TTL for that prefix
+D.  Move the prefix out of the system prompt into the first user message
+CCAR-P Practice Set: Hard Mode (unofficial) Page 3
+Question 7  [Context Engineering]
+An agent is connected to 6 MCP servers exposing 80 tools in total. It often picks the wrong tool, and
+tool definitions take up a large share of every request. What's the best improvement?
+A.  Rewrite all 80 tool descriptions to be longer and more detailed
+B.  Expose only the tools relevant to each agent or task (or load tools on demand), and merge
+overlapping tools
+C.  Switch to a larger model that handles big toolsets better
+D.  Create one subagent per tool and route each call through the orchestrator
+Question 8  [Models & Prompting]
+A few-shot prompt for writing product descriptions includes 3 examples. All of them happen to be 3
+bullets long and open with "Introducing...". Outputs now copy both patterns, even for products that
+need a different format. What's the best fix?
+A.  Remove the examples and rely on written instructions only
+B.  Add 15 more examples in the same style so the model learns the general pattern
+C.  Raise temperature to increase variety
+D.  Diversify the examples on the dimensions that shouldn't be copied (length, opening, structure),
+wrap them in tags, and state which qualities matter
+Question 9  [Integration]
+One backend agent, the only consumer, needs to call an internal pricing service. The latency
+budget is tight, and the team wants as few moving parts as possible. No other Claude clients will
+need this capability. What's the best integration?
+A.  Build a remote MCP server for the pricing service
+B.  Wrap the pricing service in its own agent and use agent-to-agent communication
+C.  Define a client-side tool in the API request that calls the pricing service directly
+D.  Let Claude write and run code in a sandbox that calls the pricing API
+Question 10  [Integration]
+Users of an incident-report RAG system ask questions like "Summarize all incidents involving
+Vendor X in 2025." Top-5 vector retrieval returns only a few relevant reports, and the summaries
+miss most incidents. What's the best fix?
+A.  Route aggregation questions to retrieval with metadata filters (vendor, date) or to a structured
+store that returns the full matching set, then summarize, in stages if needed
+B.  Raise top-k from 5 to 50
+C.  Use smaller chunks so more distinct reports fit in the top-k
+D.  Re-embed the corpus with a stronger embedding model
+CCAR-P Practice Set: Hard Mode (unofficial) Page 4
+Question 11  [Integration]
+A team wants to use a popular open-source MCP server for PDF parsing. Its default config requests
+write access to the whole filesystem and unrestricted network access. What should the architect
+require?
+A.  Approve it; it's widely used and actively maintained
+B.  Review the source, pin a version, run it sandboxed with read-only access to a scoped directory
+and no network egress unless needed, and add it to the org allowlist
+C.  Ban third-party MCP servers and build everything in-house
+D.  Approve it, and instruct the model in the system prompt never to have the server use the
+network
+Question 12  [Integration]
+A support agent answers "What's the status of Jane Lee's recent orders?" by calling
+search_customers, then get_customer, then get_orders, then get_shipment once per order. That's
+often 8+ round trips, and p95 latency misses the SLA. What's the best fix?
+A.  Enable parallel tool calls so the get_shipment calls run at the same time
+B.  Switch to a faster, smaller model
+C.  Cache tool results for 10 minutes
+D.  Add a task-shaped tool such as get_customer_order_status(name) that does the joins
+server-side and returns only the fields needed
+Question 13  [Evaluation]
+You use an LLM judge to score summary quality from 1 to 10. Its scores correlate poorly with expert
+human ratings, and the same summary gets different scores on different runs. What's the best fix?
+A.  Use the largest available model as the judge
+B.  Run the judge 5 times and average the scores
+C.  Replace the judge with ROUGE against reference summaries
+D.  Give the judge a specific rubric with anchored criteria (ideally binary or narrow scales), have it
+reason before scoring, and calibrate it against a human-labeled set
+Question 14  [Evaluation]
+Your eval set was built from pilot users, who were internal power users, and scores 94%. Three
+weeks after the public launch, user-reported accuracy is much lower, but the eval still says 94%.
+Nothing in the system changed. What's the most likely explanation and fix?
+A.  The model has degraded; switch to a different model version
+B.  The LLM judge is too lenient; tighten the rubric
+C.  The eval set doesn't represent production traffic; sample and label real production queries
+(stratified by type) and refresh the set regularly
+D.  The eval set is too small; duplicate the items to increase statistical power
+CCAR-P Practice Set: Hard Mode (unofficial) Page 5
+Question 15  [Optimization]
+An A/B test shows variant B raises task success by 3 percentage points but costs 40% more, and its
+p95 latency is 2.1s against a contractual SLA of 2.0s. What's the best decision?
+A.  Don't ship B as-is; find which query segments drive the gain and try to capture it within the SLA
+(for example, use B only where it helps, or optimize it)
+B.  Ship B; quality is what users notice most
+C.  Ship B and ask the customer to relax the SLA to 2.5s
+D.  Ship A and close the experiment; B failed
+Question 16  [Governance]
+An EU-facing assistant logs full conversations indefinitely "for debugging." The logs include names,
+addresses and health mentions. Legal flags GDPR risk. What's the best remediation?
+A.  Stop all logging
+B.  Define a purpose and retention limit, redact or minimize personal data in logs, restrict access,
+and support erasure requests
+C.  Encrypt the logs at rest and keep them indefinitely
+D.  Add a consent checkbox to the chat UI and keep logging as before
+Question 17  [Governance]
+An insurance-claims assistant routes 60% of its outputs to human review. Reviewers have a 4-day
+backlog, and customers are complaining about delays. Leadership wants the backlog gone without
+increasing the error rate on decisions. What's the best approach?
+A.  Remove human review for claims under $1,000
+B.  Hire more reviewers until the backlog clears
+C.  Use eval data to calibrate routing by impact and measured confidence, set thresholds that keep
+the auto-approved error rate below target, and sample-audit auto-approved cases
+D.  Review a random 10% of all outputs and auto-approve the rest
+Question 18  [Governance]
+A recruiting team wants Claude to rank applicants for interviews. Before deployment, what's the
+most important safeguard?
+A.  Strip names and photos from resumes, then deploy
+B.  Add a system-prompt instruction to evaluate all candidates fairly and without bias
+C.  Use the most capable model, since larger models show less bias
+D.  Run counterfactual tests (swap demographic signals) and compare outcomes across groups,
+document the results, and keep humans making the final decisions
+CCAR-P Practice Set: Hard Mode (unofficial) Page 6
+Question 19  [Stakeholders]
+The CFO asks why your recommended architecture costs $18k a month when a simpler option
+costs $6k. The simpler option has a 6% error rate on claims routing; yours has 1.5%. Each
+misrouted claim costs about $40 to fix, at 100k claims a month. What's the best way to explain it?
+A.  Put it in business terms: the simpler option leads to about 4,500 more errors a month (about
+$180k in rework), so the extra $12k saves about $168k; offer a phased rollout to prove it
+B.  Walk through the token-level cost model and the model pricing tiers
+C.  Explain that the recommended design follows industry best practices for production AI
+D.  Offer to switch to the $6k option to avoid friction
+Question 20  [Lifecycle]
+Two weeks before launch, the sales VP asks that the support assistant also send follow-up emails
+to customers automatically. The original scope was read-only answers. What's the best response?
+A.  Add it; it's a small change and the VP is a key stakeholder
+B.  Treat it as a change request: assess the risk (outbound actions, prompt injection, compliance),
+the eval and timeline impact, and agree with the sponsor whether to phase it after launch, likely
+starting with human-approved drafts
+C.  Decline; it's out of scope
+D.  Build it as draft-only without telling the VP, to avoid risk
+Question 21  [Developer Enablement]
+A team wants Claude Code to run the linter and unit tests after every file edit, every time, not just
+usually. What's the best mechanism?
+A.  Add "Always run lint and tests after editing" to the project CLAUDE.md
+B.  Have developers remind Claude at the start of each session
+C.  Create a /check slash command that developers run after edits
+D.  Configure a PostToolUse hook on edit/write tools that runs lint and tests deterministically
+CCAR-P Practice Set: Hard Mode (unofficial) Page 7
+Answer Key
+Q Answer Domain
+1 C Solution Design
+2 A Solution Design
+3 D Solution Design
+4 B Solution Design
+5 A Models & Prompting
+6 C Context Engineering
+7 B Context Engineering
+8 D Models & Prompting
+9 C Integration
+10 A Integration
+11 B Integration
+Q Answer Domain
+12 D Integration
+13 D Evaluation
+14 C Evaluation
+15 A Optimization
+16 B Governance
+17 C Governance
+18 D Governance
+19 A Stakeholders
+20 B Lifecycle
+21 D Developer Enablement
+Explanations
+Question 1: C  [Solution Design]
+Classify query complexity first: simple lookups go to a single agent with a tight tool budget, and
+broad comparative queries go to an orchestrator with parallel subagents
+Multi-agent fan-out is very effective for broad queries but uses many times more tokens. Paying that
+on simple lookups is wasteful. B is the runner-up: it's cheap, but a single context struggles with 60
+parallel research threads. Matching effort to complexity is the point.
+Question 2: A  [Solution Design]
+Let the agent run autonomously, but enforce the threshold in the submit_po tool: above $10k it
+creates a pending approval and pauses that task until a human approves
+The rule is enforced deterministically in the tool layer, and routine orders stay autonomous. B relies
+on model compliance. C works but throws away the automation value on routine orders. D still
+leaves a model approving the expensive orders, and the requirement is a human.
+Question 3: D  [Solution Design]
+The Message Batches API, with the shared instructions marked for prompt caching
+Asynchronous, high-volume, latency-tolerant work is what batch processing is for, and it costs
+significantly less than real-time calls. Caching the shared prefix can stack further savings. B is the
+runner-up, but it leaves the batch discount unused.
+CCAR-P Practice Set: Hard Mode (unofficial) Page 8
+Question 4: B  [Solution Design]
+Have subagents return condensed, structured findings with source references, and store raw
+content outside the context for retrieval if needed
+Subagents exist partly to compress: they explore in their own context and hand back only the
+distilled result. C still pulls all the raw text into the orchestrator's context before summarizing it. A
+delays the problem and makes every call more expensive. D gives up breadth.
+Question 5: A  [Models & Prompting]
+Use schema-constrained output (structured outputs / a strict tool schema), and still validate in code
+with a retry or quarantine path
+Constrained decoding guarantees the format structurally instead of making it more likely. Validation
+still catches values that are well-formed but semantically wrong. B and C reduce the failure rate but
+don't eliminate it, and at scale 0.1% is still a lot of crashes.
+Question 6: C  [Context Engineering]
+Use the 1-hour cache TTL for that prefix
+The default cache lifetime is short (5 minutes), so 20-minute gaps let it expire. The extended 1-hour
+TTL costs more per cache write but matches this traffic pattern. A can work, but it's a hack that adds
+requests and operational noise. B and D don't change when the cache expires.
+Question 7: B  [Context Engineering]
+Expose only the tools relevant to each agent or task (or load tools on demand), and merge
+overlapping tools
+Fewer, well-scoped tools reduce both confusion and tokens. A is the runner-up: clearer descriptions
+help, but making all 80 longer makes the token problem worse. D multiplies coordination overhead.
+Question 8: D  [Models & Prompting]
+Diversify the examples on the dimensions that shouldn't be copied (length, opening, structure), wrap
+them in tags, and state which qualities matter
+Models copy whatever is consistent across examples. Vary the incidental features and keep the
+essential ones consistent. A gives up the main benefit of examples. B makes the problem worse. C
+adds noise without fixing the cause.
+Question 9: C  [Integration]
+Define a client-side tool in the API request that calls the pricing service directly
+MCP pays off when you reuse a capability across clients. With one consumer and a tight latency
+budget, a direct tool definition is simpler and faster. B and D add hops and risk.
+CCAR-P Practice Set: Hard Mode (unofficial) Page 9
+Question 10: A  [Integration]
+Route aggregation questions to retrieval with metadata filters (vendor, date) or to a structured store
+that returns the full matching set, then summarize, in stages if needed
+"All X in period Y" is an exhaustive filter query, not a similarity search. Any top-k approach is
+incomplete by design. B helps partially but still can't guarantee completeness. C and D tune the
+wrong mechanism.
+Question 11: B  [Integration]
+Review the source, pin a version, run it sandboxed with read-only access to a scoped directory and
+no network egress unless needed, and add it to the org allowlist
+Third-party servers are supply-chain risk. Popularity isn't a control. D relies on the model to restrict a
+server it doesn't control. C is defensible in some orgs, but it's disproportionate when sandboxing
+addresses the risk.
+Question 12: D  [Integration]
+Add a task-shaped tool such as get_customer_order_status(name) that does the joins server-side
+and returns only the fields needed
+Tools should match how the agent works, not mirror your REST endpoints one-to-one.
+Consolidating removes round trips and context bloat. A helps a little but keeps the sequential chain.
+C rarely hits for live status data.
+Question 13: D  [Evaluation]
+Give the judge a specific rubric with anchored criteria (ideally binary or narrow scales), have it
+reason before scoring, and calibrate it against a human-labeled set
+Vague 1-10 scales produce noisy, uncalibrated judges. Specific criteria fix validity, and calibration
+proves agreement with humans. B reduces variance but not bias: you'd consistently get the wrong
+answer. C measures word overlap, not quality.
+Question 14: C  [Evaluation]
+The eval set doesn't represent production traffic; sample and label real production queries (stratified
+by type) and refresh the set regularly
+Nothing changed except who's asking. Power users phrase queries differently from the public, so
+the eval measures the wrong distribution. B is possible but wouldn't explain a gap that appeared at
+launch. D adds no new information.
+Question 15: A  [Optimization]
+Don't ship B as-is; find which query segments drive the gain and try to capture it within the SLA (for
+example, use B only where it helps, or optimize it)
+A contractual SLA is a hard constraint, but a 3-point gain is real signal worth recovering. Segment
+analysis often shows the gain is concentrated in a small slice. D throws away the learning. C puts
+the burden on the customer before you've tried to fix it.
+CCAR-P Practice Set: Hard Mode (unofficial) Page 10
+Question 16: B  [Governance]
+Define a purpose and retention limit, redact or minimize personal data in logs, restrict access, and
+support erasure requests
+GDPR centers on purpose limitation, data minimization, storage limitation and data subject rights. C
+is good security but doesn't address retention or minimization. D doesn't make indefinite retention of
+health data proportionate. A kills observability you legitimately need.
+Question 17: C  [Governance]
+Use eval data to calibrate routing by impact and measured confidence, set thresholds that keep the
+auto-approved error rate below target, and sample-audit auto-approved cases
+Human-in-the-loop should be risk-based and evidence-based. Calibration routes reviewers to the
+cases where they actually prevent errors. A uses a dollar cutoff that has nothing to do with error risk.
+D ignores risk entirely. B scales cost linearly and doesn't fix the over-routing.
+Question 18: D  [Governance]
+Run counterfactual tests (swap demographic signals) and compare outcomes across groups,
+document the results, and keep humans making the final decisions
+Bias also comes in through proxies like schools, gaps and zip codes, so redaction alone isn't
+enough. You must measure disparate outcomes before deploying, and many jurisdictions regulate
+automated hiring. A is a reasonable step, but it isn't validation.
+Question 19: A  [Stakeholders]
+Put it in business terms: the simpler option leads to about 4,500 more errors a month (about $180k
+in rework), so the extra $12k saves about $168k; offer a phased rollout to prove it
+Executives decide on outcomes, not mechanisms. Translate the technical difference into business
+impact using their numbers: (6% - 1.5%) x 100k x $40 = $180k. B is correct but in the wrong
+language. C is an appeal to authority. D abandons your recommendation without understanding the
+trade-off.
+Question 20: B  [Lifecycle]
+Treat it as a change request: assess the risk (outbound actions, prompt injection, compliance), the
+eval and timeline impact, and agree with the sponsor whether to phase it after launch, likely starting
+with human-approved drafts
+Moving from read-only to taking actions is a material change in risk, not a small feature.
+Professional lifecycle management makes the trade-offs visible and decides with the sponsor. C is
+rigid and damages the relationship. D is a transparency failure.
+Question 21: D  [Developer Enablement]
+Configure a PostToolUse hook on edit/write tools that runs lint and tests deterministically
+Hooks run deterministically on lifecycle events. CLAUDE.md is guidance the model usually follows,
+which is exactly what the team ruled out. C depends on humans remembering.
